@@ -1,0 +1,118 @@
+name: Run Dagger pipeline
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  dagger:
+    name: Run Dagger pipeline
+    runs-on: ubuntu-latest
+    env:
+      APP_ENV: production
+
+    steps:
+      - name: Checkout code                        #copies your repo onto the runner
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up Go                            #installs Go so your pipeline code can run
+        uses: actions/setup-go@v7.0.0
+        with:
+          go-version: 1.27.1
+          cache: false
+
+      - name: Run Dagger pipeline                  #installs the Dagger CLI and run pipeline.go (the dagger pipeline)
+        uses: dagger/dagger-for-github@v8.4.1
+        with:
+          workdir: dagger
+          verb: run
+          args: go run .
+          version: "0.21.10"
+
+      - name: Upload Model Artifact
+        uses: actions/upload-artifact@v4.4.0
+        with:
+          name: model
+          path: models/
+
+  validate:
+    name: Validate Model
+    if: false
+    needs: dagger
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download Model Artifact
+        uses: actions/download-artifact@v5
+        with:
+          name: model
+          path: models/
+
+      - name: Run Model Inference Test Action
+        uses: lasselundstenjensen/itu-sdse-project-model-validator@main
+
+
+  deploy:
+    name: Deploy Model
+    needs: validate
+    runs-on: ubuntu-latest
+    permissions: 
+      contents: read
+      packages: write
+      id-token: write
+
+    steps:
+      - name: Checkout code                  
+        uses: actions/checkout@v7.0.1
+
+      - name: Download Model Artifact
+        uses: actions/download-artifact@v5
+        with:
+          name: model
+          path: models/
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GHCR_TOKEN }}
+
+      - name: Set image name
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/our_group_app" >> $GITHUB_ENV
+
+      - name: Build and push
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: docker/Dockerfile.dockerfile
+          push: true
+          tags: ${{ env.IMAGE }}:${{ github.sha }}
+
+      - name: Azure login
+        uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Fill in app.yml placeholders
+        env:
+          SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+        run: |
+          sed -i "s|__TAG__|${{ github.sha }}|g" infra/azure/app.yml
+          sed -i "s|__SUBSCRIPTION_ID__|${SUBSCRIPTION_ID}|g" infra/azure/app.yml
+
+      - name: Deploy to Azure
+        uses: azure/cli@v2
+        with:
+          inlineScript: |
+            if az containerapp show --name mlops-itu-jtk --resource-group ${{ secrets.AZURE_RESOURCE_GROUP }} > /dev/null 2>&1; then
+              az containerapp update --name mlops-itu-jtk --resource-group ${{ secrets.AZURE_RESOURCE_GROUP }} --yaml infra/azure/app.yml
+            else
+              az containerapp create --name mlops-itu-jtk --resource-group ${{ secrets.AZURE_RESOURCE_GROUP }} --yaml infra/azure/app.yml
+            fi
+
+    
