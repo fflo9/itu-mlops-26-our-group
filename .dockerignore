@@ -34,9 +34,3 @@ output/
 mlflow-state/
 mlflow_state/
 mlruns/
-
-
-artifacts/*
-!artifacts/.gitkeep
-models/*
-!models/.gitkeep
