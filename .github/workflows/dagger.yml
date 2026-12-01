@@ -30,12 +30,22 @@ jobs:
           verb: run
           args: go run .
           version: "0.21.10"
+        
+      - name: Prepare model for validator
+        run: |
+          echo "checking exported model"
+          find models -type f
+
+          cp models/model/python_model.pkl model/model.pkl
+
+          echo "Prepared model:"
+          ls -la model/
 
       - name: Upload Model Artifact
         uses: actions/upload-artifact@v4.4.0
         with:
           name: model
-          path: models/
+          path: model/
 
   validate:
     name: Validate Model
@@ -47,7 +57,7 @@ jobs:
         uses: actions/download-artifact@v5
         with:
           name: model
-          path: models/
+          path: model/
 
       - name: Run Model Inference Test Action
         uses: lasselundstenjensen/itu-sdse-project-model-validator@main
