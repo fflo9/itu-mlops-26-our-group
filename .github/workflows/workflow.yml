@@ -108,12 +108,19 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-      - name: Fill in app.yml placeholders
+      - name: Fill in app.yaml placeholders
         env:
+          TAG: ${{ github.sha }}
           SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          RESOURCE_GROUP: ${{ secrets.AZURE_RESOURCE_GROUP }}
+          ENVIRONMENT: ${{ secrets.AZURE_ENVIRONMENT }}
         run: |
-          sed -i "s|__TAG__|${{ github.sha }}|g" infra/azure/app.yml
-          sed -i "s|__SUBSCRIPTION_ID__|${SUBSCRIPTION_ID}|g" infra/azure/app.yml
+          sed -i \
+            -e "s|__TAG__|${TAG}|g" \
+            -e "s|__SUBSCRIPTION_ID__|${SUBSCRIPTION_ID}|g" \
+            -e "s|__RESOURCE_GROUP__|${RESOURCE_GROUP}|g" \
+            -e "s|__ENVIRONMENT__|${ENVIRONMENT}|g" \
+            infra/azure/app.yaml
 
       - name: Deploy to Azure
         uses: azure/cli@v2
