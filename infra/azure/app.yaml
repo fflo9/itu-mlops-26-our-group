@@ -38,7 +38,7 @@ properties:
 
   template:
     containers:
-      - name: our_group
+      - name: our-group
         image: ghcr.io/fflo9/our_group_app:__TAG__
         resources:
           # Consumption plan only allows fixed CPU/memory pairs; 1 vCPU
