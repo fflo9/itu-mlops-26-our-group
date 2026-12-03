@@ -127,9 +127,9 @@ jobs:
         with:
           inlineScript: |
             if az containerapp show --name mlops-itu-jtk --resource-group ${{ secrets.AZURE_RESOURCE_GROUP }} > /dev/null 2>&1; then
-              az containerapp update --name mlops-itu-jtk --resource-group ${{ secrets.AZURE_RESOURCE_GROUP }} --yaml infra/azure/app.yml
+              az containerapp update --name mlops-itu-jtk --resource-group ${{ secrets.AZURE_RESOURCE_GROUP }} --yaml infra/azure/app.yaml
             else
-              az containerapp create --name mlops-itu-jtk --resource-group ${{ secrets.AZURE_RESOURCE_GROUP }} --yaml infra/azure/app.yml
+              az containerapp create --name mlops-itu-jtk --resource-group ${{ secrets.AZURE_RESOURCE_GROUP }} --yaml infra/azure/app.yaml
             fi
 
     
