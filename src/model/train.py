@@ -653,6 +653,12 @@ class SimpleLoggingWrapper(mlflow.pyfunc.PythonModel):
                     prob = torch.sigmoid(logit).item()
                     pred = 1 if prob >= self.threshold else 0
 
+                    print(
+                        f"DEBUG | probability={prob:.4f} "
+                        f"| threshold={self.threshold:.4f} "
+                        f"| prediction={pred}"
+                    )
+
                 predictions.append(int(pred))
                 confidences.append(round(float(prob), 4))
                 raw_outputs.append(round(float(prob), 4))
