@@ -24,11 +24,11 @@ from pathlib import Path
 
 #configuration
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-num_epochs = 5
+num_epochs = 15
 batch_size = 32
 learning_rate = 0.0003
 threshold = 0.5
-early_stop_patience = 2
+early_stop_patience = 5
 scheduler_patience = 3
 random_state = 42
 # Image specifications
