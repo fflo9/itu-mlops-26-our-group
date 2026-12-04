@@ -100,6 +100,14 @@ func Build(ctx context.Context) error {
 
 	fmt.Println("Model and artifacts exported.")
 
+	// Export standalone cloudpickle model for the course validator.
+	if _, err := trained.File(filepath.Join(appDir, "model.pkl")).
+	Export(ctx, "../model.pkl"); err != nil {
+	return fmt.Errorf("export model.pkl: %w", err)
+	}
+
+	fmt.Println("Standalone model.pkl exported.")
+	
 	// 7. Validate training outputs.
 	if err := validateOutputs(".."); err != nil {
 		return fmt.Errorf("training output validation: %w", err)

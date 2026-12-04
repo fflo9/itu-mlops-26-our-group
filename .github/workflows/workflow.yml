@@ -40,12 +40,12 @@ jobs:
         with:
           name: model
           path: |
+            model.pkl
             models/
             artifacts/
 
   validate:
     name: Validate Model
-    if: false
     needs: dagger
     runs-on: ubuntu-latest
 
