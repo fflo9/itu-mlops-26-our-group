@@ -39,6 +39,12 @@ import urllib.error
 import urllib.request
 import threading
 import requests
+import cloudpickle
+import src
+import src.model.train
+
+cloudpickle.register_pickle_by_value(src)
+cloudpickle.register_pickle_by_value(src.model.train)
 
 warnings.filterwarnings('ignore')
 
@@ -210,6 +216,20 @@ torch.save({
     'num_classes': num_classes,
 }, pytorch_model_path)
 print(f"CNN model saved to {pytorch_model_path}")
+
+# Save the inference wrapper, not the raw PyTorch model
+model_for_validation = SimpleLoggingWrapper(
+    model=cnn_model,
+    threshold=optimal_threshold
+)
+
+model_for_validation.model.to(model_for_validation.device)
+model_for_validation.model.eval()
+
+with open("model.pkl", "wb") as f:
+    cloudpickle.dump(model_for_validation, f)
+
+print("Standalone model wrapper saved as model.pkl")
 
 # Save model results
 with open(model_results_path, "w") as results_file:

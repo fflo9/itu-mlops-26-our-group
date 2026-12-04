@@ -11,3 +11,4 @@ pillow
 requests
 pytest
 httpx2
+cloudpickle
