@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 
 	"dagger.io/dagger"
 )
@@ -213,6 +214,36 @@ sys.exit(1)
 	}
 
 	fmt.Println("Drift integration test passed.")
+
+	// 15. Publish the exact serving image that passed all tests to GHCR.
+	githubOwner := strings.ToLower(os.Getenv("GITHUB_REPOSITORY_OWNER"))
+	githubActor := os.Getenv("GITHUB_ACTOR")
+	githubToken := os.Getenv("GITHUB_TOKEN")
+	githubSHA := os.Getenv("GITHUB_SHA")
+
+	if githubOwner == "" || githubActor == "" || githubToken == "" || githubSHA == "" {
+		return fmt.Errorf("missing GitHub environment variables required to publish image")
+	}
+
+	imageRef := fmt.Sprintf(
+		"ghcr.io/%s/our_group_app:%s",
+		githubOwner,
+		githubSHA,
+	)
+
+	publishedImage, err := servingImage.
+		WithRegistryAuth(
+			"ghcr.io",
+			githubActor,
+			client.SetSecret("ghcr-token", githubToken),
+		).
+		Publish(ctx, imageRef)
+
+	if err != nil {
+		return fmt.Errorf("publishing serving image to GHCR: %w", err)
+	}
+
+	fmt.Printf("Serving image published: %s\n", publishedImage)
 
 	return nil
 }
