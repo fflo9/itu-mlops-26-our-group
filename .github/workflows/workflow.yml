@@ -10,8 +10,6 @@ on:
 jobs:
   dagger:
     name: Run Dagger pipeline
-    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.merged == true && !startsWith(github.head_ref, 'style/'))
-    runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
@@ -55,8 +53,6 @@ jobs:
   validate:
     name: Validate Model
     needs: dagger
-    runs-on: ubuntu-latest
-
     steps:
       - name: Download Model Artifact
         uses: actions/download-artifact@v7
