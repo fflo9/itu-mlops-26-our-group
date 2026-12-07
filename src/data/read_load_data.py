@@ -9,7 +9,6 @@ import pandas as pd
 import os
 
 # READ DATA
-
 #PROJECT_ROOT = Path(__file__).resolve().parent.parent
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 

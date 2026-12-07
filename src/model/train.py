@@ -21,8 +21,6 @@ import torchvision.transforms as transforms
 import json
 from pathlib import Path
 
-
-#configuration
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 num_epochs = 15
 batch_size = 32
@@ -83,8 +81,6 @@ class SimpleCNN(nn.Module):
         x = self.fc2(x)
 
         return x
-
-    
 
 def train_cnn_model(train_loader, val_loader, num_epochs=num_epochs, learning_rate=learning_rate, device=device, random_seed=random_state):
     """Train the SimpleCNN model on glass vial images."""
@@ -370,8 +366,6 @@ def tune_threshold(model, val_loader, device=device, threshold_range=None):
 
     return best_threshold
 
-
-
 def compute_baseline_statistics(model, data_loader, device=device, feature_layer="fc1", threshold=threshold):
     """Compute baseline statistics for drift detection from a dataset."""
     print(f"\nComputing baseline statistics for drift detection...")
@@ -489,7 +483,6 @@ def compute_baseline_statistics(model, data_loader, device=device, feature_layer
 
     finally:
         handle.remove()
-
 
 class SimpleLoggingWrapper(mlflow.pyfunc.PythonModel):
     """Wrapper that logs inference requests and returns predictions."""

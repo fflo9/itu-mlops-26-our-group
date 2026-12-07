@@ -1,53 +1,19 @@
-import torch.nn as nn
-import torch.optim as optim
 import torch
 import numpy as np
-import pandas as pd
-import os
-import time
-import shutil
-import tempfile
-from datetime import datetime, timezone, timedelta
 import mlflow
 from mlflow.tracking.client import MlflowClient
-from sklearn.metrics import (
-    accuracy_score,
-    classification_report,
-    confusion_matrix,
-    f1_score,
-    precision_score,
-    recall_score,
-    roc_auc_score,
-)
-import base64
-from datetime import datetime, timezone
-from io import BytesIO
 import mlflow.pyfunc
-from PIL import Image
-import torchvision.transforms as transforms
 import json
 from pathlib import Path
 from pprint import pprint
 import warnings
-import atexit
-import subprocess
-import sys
-import uvicorn
-from fastapi import FastAPI, Query, Request, Response
-from scipy.stats import ks_2samp
-import urllib.error
-import urllib.request
-import threading
-import requests
 import cloudpickle
 import src
 import src.model.train
 
 cloudpickle.register_pickle_by_value(src)
 cloudpickle.register_pickle_by_value(src.model.train)
-
 warnings.filterwarnings('ignore')
-
 
 from src.data.read_load_data import get_image_dataset
 from src.data.preprocessing import define_transforms, split_dataset, create_dataloaders
@@ -118,9 +84,6 @@ upstream_host = "127.0.0.1"
 # Where the endpoint lives in production
 PROD_ENDPOINT = "https://mlops-itu-jtk.ondigitalocean.app"
 
-#experiment = mlflow.get_experiment_by_name(experiment_name)
-#experiment_ids = [experiment.experiment_id]
-
 setup_mlflow_tracking(experiment_name)
 # raw image dataset
 image_dataset = get_image_dataset()
@@ -130,7 +93,6 @@ train_transforms, val_transforms = define_transforms(image_size, transform_mean,
 train_dataset, val_dataset, test_dataset = split_dataset(image_dataset)
 # 
 train_loader, val_loader, test_loader = create_dataloaders(train_dataset, val_dataset, test_dataset, batch_size=batch_size, train_transforms=train_transforms, val_transforms=val_transforms)
-
 
 # Save the image statistics of the training set as an artifact
 image_stats = calculate_image_statistics(train_loader)

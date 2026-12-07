@@ -5,7 +5,6 @@ import os
 
 export_dir = "models/model"
 model_path = export_dir
-
 upstream_port = 5002
 upstream_host = "127.0.0.1"
 
@@ -26,6 +25,3 @@ def start_scoring_server():
     ], env=env)
     atexit.register(lambda: proc.poll() is None and proc.terminate())
     return proc
-
-
-

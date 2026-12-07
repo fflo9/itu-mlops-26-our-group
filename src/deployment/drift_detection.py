@@ -10,8 +10,6 @@ inference_log_path = artifact_dir + "/inference_log.json"
 drift_default_days = 7
 drift_ks_pvalue_threshold = 0.05
 
-
-
 def load_inference_logs(log_path=inference_log_path):
     """Load the inference log JSON file (may not exist yet)."""
     if not Path(log_path).exists():
@@ -27,7 +25,6 @@ def load_inference_logs(log_path=inference_log_path):
         print(f"Warning: Failed to load inference log: {e}")
         return []
     
-
 def filter_logs_by_time(logs, days=drift_default_days):
     """Only keep log entries from the last N days."""
     if not logs:
@@ -45,7 +42,6 @@ def filter_logs_by_time(logs, days=drift_default_days):
             filtered.append(log)
     return filtered
 
-
 def load_baseline_stats():
     """Load the baseline statistics written during training."""
     if not Path(drift_baseline_stats_path).exists():
@@ -56,7 +52,6 @@ def load_baseline_stats():
     except Exception as e:
         raise ValueError(f"Failed to load baseline stats: {e}") from e
     
-
 def calculate_confidence_metrics(confidences):
     """calculate mean, std, min and max on given confidence values"""
     confidences_array = np.array(confidences)
@@ -66,9 +61,6 @@ def calculate_confidence_metrics(confidences):
         'min': float(np.min(confidences_array)) if len(confidences_array) > 0 else 0.0,
         'max': float(np.max(confidences_array)) if len(confidences_array) > 0 else 0.0,
     }
-
-
-
 
 def check_confidence_drift(current_confidences, baseline_stats):
     """KS test of the current confidence scores against the baseline."""
@@ -180,6 +172,3 @@ def detect_drift(logs, days=drift_default_days, baseline_stats=None):
             'total': len(predictions),
         },
     }
-
-
-
