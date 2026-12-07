@@ -7,9 +7,7 @@ import warnings
 from datetime import datetime, timezone
 from pathlib import Path
 import mlflow
-from mlflow.tracking import MlflowClient
 from pprint import pprint
-import stat
 
 warnings.filterwarnings('ignore')
 
@@ -27,7 +25,6 @@ def setup_mlflow_tracking(experiment_name):
         mlflow.create_experiment(experiment_name, artifact_location=mlflow_artifact_location)
     mlflow.set_experiment(experiment_name)
     print("MLflow tracking URI:", mlflow.get_tracking_uri())
-
 
 def find_best_run(experiment_name):
     """Find the best run of the experiment based on the highest test F1-score."""
@@ -63,7 +60,6 @@ def find_best_run(experiment_name):
     print(f"Test F1-score: {score}")
     return experiment_best, run_id, score
 
-
 def get_production_model(client, model_name):
     """Fetch the current production model, by alias or by stage."""
     try:
@@ -86,7 +82,6 @@ def get_production_model(client, model_name):
     print('No model in production')
     return None, None, None
 
-
 def wait_for_deployment(client, model_name, version, stage='Staging', max_attempts=20):
     """Wait for MLflow model version to transition stages."""
     status = False
@@ -100,7 +95,6 @@ def wait_for_deployment(client, model_name, version, stage='Staging', max_attemp
             print(f"Waiting for transition to {stage} (current: {model_version_details['current_stage']})")
             time.sleep(2)
     return status
-
 
 def promote_model(client, model_name, run_id, artifact_path):
     """Compare and promote the best model through Staging to Production if it wins."""
@@ -138,7 +132,6 @@ def promote_model(client, model_name, run_id, artifact_path):
     client.set_model_version_tag(model_name, version, "deployed_to", "production")
     print(f"{model_name} version {version} is now in Production")
     return version
-
 
 def export_serving_model(client, model_name, experiment_name, artifact_path, export_dir="models/model"):
     """Export the winning MLflow pyfunc model to a directory and write version info."""

@@ -16,7 +16,6 @@ inference_log_path = artifact_dir + "/inference_log.json"
 drift_default_days = 7
 export_dir = "models/model"
 model_path = export_dir
-
 scoring_proc = None
 
 @asynccontextmanager

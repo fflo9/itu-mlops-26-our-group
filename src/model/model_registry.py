@@ -7,7 +7,6 @@ mlflow_state_dir = "mlflow-state"
 model_name = "cnn_model"
 mlflow_tracking_uri = f"sqlite:///{mlflow_state_dir}/mlflow.db"
 
-
 def wait_until_ready(model_name, model_version, max_attempts=10):
     """Wait until the model version is READY in the registry."""
     client = MlflowClient()
