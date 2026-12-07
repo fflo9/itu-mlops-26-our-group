@@ -63,6 +63,7 @@ The project follows standard MLOps practices and adopts the Cookiecutter Data Sc
 ├── requirements.txt           
 ├── setup.py                    # Package setup configuration
 └── test_environment.py         # Environment verification script
+```
 
 ## Getting Started
 

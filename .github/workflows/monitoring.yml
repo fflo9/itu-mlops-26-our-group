@@ -33,8 +33,10 @@ jobs:
           URL="https://$(az containerapp show -n mlops-itu-jtk -g ${{ secrets.AZURE_RESOURCE_GROUP }} \
             --query properties.configuration.ingress.fqdn -o tsv)"
           code=$(curl -s -o drift.json -w "%{http_code}" --retry 3 --max-time 30 "$URL/drift?days=7")
+          echo "HTTP code: $code"
+          cat drift.json
           if [ "$code" != "200" ]; then echo "status=error" >> $GITHUB_OUTPUT; exit 1; fi
-          echo "drift=$(jq -r '.drift_detected' drift.json)" >> $GITHUB_OUTPUT
+          echo "drift=$(jq -r 'if .num_samples < 30 then false else .overall_drift_detected end' drift.json)" >> $GITHUB_OUTPUT
 
 
   
