@@ -36,7 +36,7 @@ jobs:
           echo "HTTP code: $code"
           cat drift.json
           if [ "$code" != "200" ]; then echo "status=error" >> $GITHUB_OUTPUT; exit 1; fi
-          echo "drift=$(jq -r '.drift_detected' drift.json)" >> $GITHUB_OUTPUT
+          echo "drift=$(jq -r '.overall_drift_detected' drift.json)" >> $GITHUB_OUTPUT
 
 
   
