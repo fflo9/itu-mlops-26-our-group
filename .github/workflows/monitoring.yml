@@ -1,0 +1,38 @@
+name: Model Monitoring
+
+on:
+  schedule:
+    - cron: '0 0 * * *' # daily
+  workflow_dispatch:'
+
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    steps:
+    
+      - name: Run Drift Detection
+        id: drift-detection
+
+        #1. build service url: ask Azure for Container App description, picks out the public hostname
+        #2. call the endpoint: capture status code, add retry parameters
+        #3, stop on error (if the status code is not 200)
+        #4. get outout of drift detection (true/false) and write it to the GitHub output variable
+  
+        run: |
+          URL="https://$(az containerapp show -n mlops-itu-jtk -g ${{ secrets.AZURE_RESOURCE_GROUP }} \
+            --query properties.configuration.ingress.fqdn -o tsv)"
+          code=$(curl -s -o drift.json -w "%{http_code}" --retry 3 --max-time 30 "$URL/drift?days=7")
+          if [ "$code" != "200" ]; then echo "status=error" >> $GITHUB_OUTPUT; exit 1; fi
+          echo "drift=$(jq -r '.drift_detected' drift.json)" >> $GITHUB_OUTPUT
+
+
+  
+      - name: Retrain Model
+        if steps.drift-detection.outputs.drift_detected == 'true'
+        env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        #gh workflow run [<workflow-id> | <workflow-name>] [flags]
+        run: gh workflow run pipeline.yml [Run Dagger pipeline | Run Dagger pipeline]
