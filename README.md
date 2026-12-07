@@ -43,7 +43,7 @@ The project follows standard MLOps practices and adopts the Cookiecutter Data Sc
 │   └── ExploratoryAnalysis.ipynb 
 ├── reports/
 │   ├── figures/                # Cookiecutter report plots
-│   └── .gitkeep                # Kepps folder in Git
+│   └── .gitkeep                # Keeps folder in Git
 ├── src/
 │   ├── data/                   # Data loading and prep
 │   ├── deployment/             # FastAPI serving app
@@ -273,3 +273,9 @@ Run the Go tests from the `dagger/` directory:
 cd dagger
 go test ./...
 ```
+
+## Monitoring Dashboard
+
+A monitoring dashboard for tracking deployed model performance and drift is available at:
+
+[Deployed Model Monitoring Dashboard](https://sdse-event-engine-r5ih8.ondigitalocean.app/)
