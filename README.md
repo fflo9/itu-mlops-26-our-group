@@ -40,8 +40,6 @@ The project follows standard MLOps practices and adopts the Cookiecutter Data Sc
 │       └── app.yaml            # Azure Container Apps config
 │   └── digitalocean/          
 ├── notebooks/
-│   ├── 01_training.ipynb      
-│   ├── 02_deployment.ipynb    
 │   └── ExploratoryAnalysis.ipynb 
 ├── reports/
 │   ├── figures/                # Cookiecutter report plots
@@ -209,35 +207,45 @@ The GitHub Actions workflow sets `APP_ENV=production` automatically.
 
 ## Automation (CI/CD)
 
-GitHub Actions automates the pipeline when changes are pushed to the `main` branch. The workflow can also be triggered manually.
+GitHub Actions automates model training, validation, deployment, and monitoring through two workflows.
+
+### 1. Run Dagger Pipeline
+
+The `Run Dagger pipeline` workflow is triggered when a pull request targeting `main` is closed and merged, or manually through `workflow_dispatch`.
+
+Pull requests from branches starting with `style/` are excluded from automatic execution.
 
 The workflow consists of three sequential jobs:
 
-### 1. Dagger Pipeline
-
+**Dagger Pipeline**
 - Checks out the repository and sets up Go.
-- Executes the Dagger workflow.
-- Uploads the standalone `model.pkl` artifact.
-- Uploads the training artifacts and exported model files.
+- Executes the Dagger pipeline in production mode.
+- Uploads `model.pkl` as a model artifact.
+- Uploads the generated `models/` and `artifacts/` directories.
 
-The pipeline generates several artifacts:
-
-| Artifact | Description |
-|---|---|
-| `model.pkl` | Serialized inference model used for model validation. |
-| `models/` | Exported model used by the serving application. |
-| `artifacts/` | Training results, model weights, image statistics, and drift baseline statistics. |
-
-### 2. Model Validation
-
+**Model Validation**
 - Downloads the generated `model.pkl` artifact.
-- Runs the course-provided model validator to test inference.
+- Runs the course-provided model validator to test model inference.
 
-### 3. Deployment
-
+**Deployment**
 - Authenticates with Azure using GitHub secrets and OpenID Connect.
+- Replaces the placeholders in the Azure Container App configuration with the appropriate deployment values.
 - Updates the existing Azure Container App or creates it if it does not exist.
-- Deploys the application image.
+
+### 2. Model Monitoring
+
+The `Model Monitoring` workflow runs automatically every day at midnight UTC and can also be triggered manually.
+
+It performs the following steps:
+
+- Authenticates with Azure.
+- Retrieves the deployed application's URL.
+- Sends a request to the `/drift?days=7` endpoint to check for data drift over the previous seven days.
+- Checks the response and evaluates whether enough inference samples are available for drift detection (at least 30).
+- If drift is detected, automatically triggers the `Run Dagger pipeline` workflow to retrain, validate, and deploy the model.
+
+This creates an automated monitoring and retraining process that helps keep the deployed model up to date.
+
 
 ## Testing
 
