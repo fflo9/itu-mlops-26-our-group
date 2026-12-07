@@ -44,4 +44,4 @@ jobs:
         if: steps.drift-detection.outputs.drift == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh workflow run 'Run Dagger pipeline'
+        run: gh workflow run 'Build and Deploy'

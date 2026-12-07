@@ -1,4 +1,4 @@
-name: Run Dagger pipeline
+name: Build and Deploy
 
 on:
   push:

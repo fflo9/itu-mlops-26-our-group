@@ -1,7 +1,5 @@
 # ITU BDS MLOps'26 – Project (V2)
 
-## Task
-
 This repository was developed as part of the ITU BDS MLOps course 2026. The goal is to transform monolithic Jupyter notebooks into a reproducible and automated workflow covering data management, preprocessing, model training, testing, and artifact generation.
 
 The project follows standard MLOps practices and adopts the Cookiecutter Data Science project structure. Dagger is used for pipeline orchestration, GitHub Actions for continuous integration and automation, and Azure for deployment.
@@ -21,7 +19,7 @@ The project follows standard MLOps practices and adopts the Cookiecutter Data Sc
 │   ├── go.mod                  # Go module dependencies
 │   ├── go.sum                  # Go checksums
 │   ├── helpers.go              # Env, file, JSON & output checks
-│   ├── main_test.go            # Unit tests for pipeline helpers and output validation
+│   ├── main_test.go            # Go tests for environment configuration and output validation
 │   └── pipeline.go             # Dagger pipeline (Go tests, training, Docker build/push)
 ├── data/
 │   ├── images/                
@@ -76,7 +74,7 @@ cd itu-mlops-26-our-group
 
 ### 2. Set up the Python environment
 
-Python 3.12 or later is recommended for local development.
+Python 3.12 is recommended for local development. The Dagger pipeline uses Python 3.13 in its container environment.
 
 Create a virtual environment:
 
@@ -154,26 +152,27 @@ The ML pipeline performs the following steps:
 - Loads and preprocesses the image dataset.
 - Splits the data into training, validation, and test sets.
 - Trains a convolutional neural network (CNN) using PyTorch.
-- Tunes the classification threshold using validation data.
+- Tunes the classification threshold using validation set.
 - Evaluates the model using metrics such as accuracy, precision, recall, and F1-score.
 - Logs training parameters, metrics, and model artifacts using MLflow.
-- Registers the trained model and promotes it through the model selection process.
+- Saves the trained model weights, serialized inference wrapper (model.pkl), and evaluation results.
+- Registers the model in MLflow and uses model selection to determine which model to promote and export for serving.
 
 ## Dagger Workflow
 
-Dagger is used to containerize and orchestrate the ML pipeline. The workflow is implemented in Go and executed from the `dagger/` directory.
+Dagger is used to containerize and orchestrate the ML pipeline. The workflow is implemented in Go and executed from the `dagger/` directory. 
 
-The Dagger workflow:
+The workflow performs the following steps:
 
-1. Runs Go unit tests.
-2. Creates a Python 3.13 container and installs dependencies.
-3. Executes model training in production mode.
-4. Exports the trained model and training artifacts.
-5. Validates the generated outputs.
-6. Builds the serving Docker image.
-7. Runs a FastAPI smoke test.
-8. Starts the application and runs API integration and drift detection tests.
-9. Publishes the validated Docker image to GitHub Container Registry (GHCR).
+- Runs Go unit tests.
+- Creates a Python 3.13 container and installs dependencies.
+- Executes model training in production mode.
+- Exports the trained model and training artifacts.
+- Validates the generated outputs.
+- Builds the serving Docker image.
+- Checks that the FastAPI application can be imported successfully in the serving image.
+- Starts the application and runs API integration and drift detection tests.
+- Publishes the validated Docker image to GitHub Container Registry (GHCR).
 
 ### Prerequisites
 
@@ -210,11 +209,9 @@ The GitHub Actions workflow sets `APP_ENV=production` automatically.
 
 GitHub Actions automates model training, validation, deployment, and monitoring through two workflows.
 
-### 1. Run Dagger Pipeline
+### 1. Build and Deploy
 
-The `Run Dagger pipeline` workflow is triggered when a pull request targeting `main` is closed and merged, or manually through `workflow_dispatch`.
-
-Pull requests from branches starting with `style/` are excluded from automatic execution.
+The Build and Deploy workflow is triggered automatically whenever code is pushed to the main branch. It can also be started manually through workflow_dispatch.
 
 The workflow consists of three sequential jobs:
 
@@ -242,10 +239,8 @@ It performs the following steps:
 - Authenticates with Azure.
 - Retrieves the deployed application's URL.
 - Sends a request to the `/drift?days=7` endpoint to check for data drift over the previous seven days.
-- Checks the response and evaluates whether enough inference samples are available for drift detection (at least 30).
-- If drift is detected, automatically triggers the `Run Dagger pipeline` workflow to retrain, validate, and deploy the model.
-
-This creates an automated monitoring and retraining process that helps keep the deployed model up to date.
+- Checks the response and requires at least 30 inference samples before evaluating the drift result.
+- If fewer than 30 samples are available, retraining is skipped. If at least 30 samples are available and drift is detected, the workflow automatically triggers the `Build and Deploy` workflow to retrain, validate, and deploy the model.
 
 
 ## Testing
