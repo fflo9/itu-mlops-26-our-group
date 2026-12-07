@@ -1,15 +1,15 @@
 name: Run Dagger pipeline
 
 on:
-  pull_request:
+  push:
     branches:
       - main
-    types: [closed]
   workflow_dispatch:
 
 jobs:
   dagger:
     name: Run Dagger pipeline
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
@@ -53,6 +53,7 @@ jobs:
   validate:
     name: Validate Model
     needs: dagger
+    runs-on: ubuntu-latest
     steps:
       - name: Download Model Artifact
         uses: actions/download-artifact@v7
