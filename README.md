@@ -8,6 +8,64 @@ The project follows standard MLOps practices and adopts the Cookiecutter Data Sc
 
 ## Project Structure
 
+```text
+├── .dvc/
+│   ├── cache/files/md5/       
+│   ├── .gitignore             
+│   └── config                 
+├── .github/
+│   └── workflows/
+│       ├── monitoring.yml      # Drift check & retrain trigger
+│       └── workflow.yml        # Train, validate & deploy workflow
+├── dagger/
+│   ├── go.mod                  # Go module dependencies
+│   ├── go.sum                  # Go checksums
+│   ├── helpers.go              # Env, file, JSON & output checks
+│   ├── main_test.go            # Unit tests for pipeline helpers and output validation
+│   └── pipeline.go             # Dagger pipeline (Go tests, training, Docker build/push)
+├── data/
+│   ├── images/                
+│   └── test/                   # Test data (including metadata for validation/drift tests)
+├── docker/
+│   ├── Dockerfile.dockerfile   # FastAPI serving container image
+│   └── Dockerfile.dockerfile.dockerignore  
+├── docs/
+│   ├── diagrams.excalidraw    
+│   ├── pharmaceutical-vial-dataset.md   
+│   ├── project-architecture.png         
+│   ├── training-deploy.excalidraw       
+│   └── training-deploy.png              
+├── infra/
+│   ├── azure/      
+│       └── app.yaml            # Azure Container Apps config
+│   └── digitalocean/          
+├── notebooks/
+│   ├── 01_training.ipynb      
+│   ├── 02_deployment.ipynb    
+│   └── ExploratoryAnalysis.ipynb 
+├── reports/
+│   ├── figures/                # Cookiecutter report plots
+│   └── .gitkeep                # Kepps folder in Git
+├── src/
+│   ├── data/                   # Data loading and prep
+│   ├── deployment/             # FastAPI serving app
+│   ├── model/                  # Model definitions and training/evaluation logic
+│   ├── __init__.py
+│   ├── main.py                 # Train, register & export pipeline
+│   └── utils.py                # Image stats & logging helpers
+├── tests/
+│   ├── test_drift.py           # Data/model drift tests
+│   └── test_endpoints.py       # API endpoint tests
+├── .dockerignore              
+├── .dvcignore                 
+├── .gitignore                 
+├── .python-version            
+├── Makefile                    # Task & pipeline shortcuts
+├── README.md                  
+├── requirements.txt           
+├── setup.py                    # Package setup configuration
+└── test_environment.py         # Environment verification script
+
 ## Getting Started
 
 ### 1. Clone the repository
@@ -149,7 +207,7 @@ go run .
 
 The GitHub Actions workflow sets `APP_ENV=production` automatically.
 
-## Continuous Integration and Deployment (CI/CD)
+## Automation (CI/CD)
 
 GitHub Actions automates the pipeline when changes are pushed to the `main` branch. The workflow can also be triggered manually.
 
