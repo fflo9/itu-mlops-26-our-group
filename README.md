@@ -13,19 +13,19 @@ The project follows standard MLOps practices and adopts the Cookiecutter Data Sc
 │   └── config                 
 ├── .github/
 │   └── workflows/
-│       ├── monitoring.yml      # Drift check & retrain trigger
-│       └── workflow.yml        # Train, validate & deploy workflow
+│       ├── monitoring.yml          # Drift check & retrain trigger
+│       └── workflow.yml            # Train, validate & deploy workflow
 ├── dagger/
-│   ├── go.mod                  # Go module dependencies
-│   ├── go.sum                  # Go checksums
-│   ├── helpers.go              # Env, file, JSON & output checks
-│   ├── main_test.go            # Go tests for environment configuration and output validation
-│   └── pipeline.go             # Dagger pipeline (Go tests, training, Docker build/push)
+│   ├── go.mod                      # Go module dependencies
+│   ├── go.sum                      # Go checksums
+│   ├── helpers.go                  # Env, file, JSON & output checks
+│   ├── main_test.go                # Go tests for environment configuration and output validation
+│   └── pipeline.go                 # Dagger pipeline (Go tests, training, Docker build/push)
 ├── data/
 │   ├── images/                
-│   └── test/                   # Test data (including metadata for validation/drift tests)
+│   └── test/                       # Test data (including metadata for validation/drift tests)
 ├── docker/
-│   ├── Dockerfile.dockerfile   # FastAPI serving container image
+│   ├── Dockerfile.dockerfile       # FastAPI serving container image
 │   └── Dockerfile.dockerfile.dockerignore  
 ├── docs/
 │   ├── diagrams.excalidraw    
@@ -35,32 +35,42 @@ The project follows standard MLOps practices and adopts the Cookiecutter Data Sc
 │   └── training-deploy.png              
 ├── infra/
 │   ├── azure/      
-│       └── app.yaml            # Azure Container Apps config
+│       └── app.yaml                # Azure Container Apps config
 │   └── digitalocean/          
 ├── notebooks/
 │   └── ExploratoryAnalysis.ipynb 
 ├── reports/
-│   ├── figures/                # Cookiecutter report plots
-│   └── .gitkeep                # Keeps folder in Git
+│   ├── figures/                    # Cookiecutter report plots
+│       └── .gitkeep
+│   └── .gitkeep                    # Keeps folder in Git
 ├── src/
-│   ├── data/                   # Data loading and prep
-│   ├── deployment/             # FastAPI serving app
-│   ├── model/                  # Model definitions and training/evaluation logic
+│   ├── data/
+│   │   ├── __init__.py
+│   │   ├── preprocessing.py        # Transforms, splits & loaders
+│   │   └── read_load_data.py       # DVC/S3 pull & vial dataset loader
+│   ├── deployment/
+│   │   ├── drift_detection.py      # Confidence & class drift checks
+│   │   ├── fastapi.py              # FastAPI health, infer & drift API
+│   │   └── serve_model_locally.py  # Local MLflow model server
+│   ├── model/
+│   │   ├── model_registry.py       # MLflow registration & staging
+│   │   ├── model_selection.py      # Best run, promotion & export
+│   │   └── train.py                # CNN, eval, baseline & wrapper
 │   ├── __init__.py
-│   ├── main.py                 # Train, register & export pipeline
-│   └── utils.py                # Image stats & logging helpers
+│   ├── main.py                     # Train, register & export pipeline
+│   └── utils.py                    # Image stats & logging helpers
 ├── tests/
-│   ├── test_drift.py           # Data/model drift tests
-│   └── test_endpoints.py       # API endpoint tests
+│   ├── test_drift.py               # Data/model drift tests
+│   └── test_endpoints.py           # API endpoint tests
 ├── .dockerignore              
 ├── .dvcignore                 
 ├── .gitignore                 
 ├── .python-version            
-├── Makefile                    # Task & pipeline shortcuts
+├── Makefile                        # Task & pipeline shortcuts
 ├── README.md                  
 ├── requirements.txt           
-├── setup.py                    # Package setup configuration
-└── test_environment.py         # Environment verification script
+├── setup.py                        # Package setup configuration
+└── test_environment.py             # Environment verification script
 ```
 
 ## Getting Started
