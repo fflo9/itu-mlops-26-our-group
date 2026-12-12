@@ -4,9 +4,15 @@ from torch.utils.data import DataLoader, Dataset
 import numpy as np
 
 def define_transforms(image_size, transform_mean, transform_std):
-    """Define training and validation image transformations."""
+    """
+    Define training and validation image transformations.
 
-    # Training transforms with data augmentation
+    Both training and validation images are resized to specific dimensions,
+    converted to PyTorch tensors and normalized using mean and standard deviation.
+    Additionally the training data is augmented, by flipping, rotatiting, adjusting
+    brigthness, contrast and saturation. 
+    """
+    # Training transforms with data augmentation.
     train_transforms = transforms.Compose([
         transforms.Resize(image_size),
         transforms.RandomHorizontalFlip(p=0.5),
@@ -16,7 +22,7 @@ def define_transforms(image_size, transform_mean, transform_std):
         transforms.Normalize(mean=transform_mean, std=transform_std),
     ])
 
-    # Validation transforms (no augmentation)
+    # Validation transforms without data augmentation
     val_transforms = transforms.Compose([
         transforms.Resize(image_size),
         transforms.ToTensor(),
@@ -29,8 +35,12 @@ def define_transforms(image_size, transform_mean, transform_std):
 
 
 class GlassVialDataset(Dataset):
-    """Loads vial images and their labels and applies the transform."""
-
+    """
+    Loads vial images and their corresponding labels then applies the transform.
+    
+    Images are loaded from the specified file paths, converted the RGB format, then get 
+    processed using the provided image transformation.
+    """
     def __init__(self, image_paths, labels, transform=None):
         self.image_paths = image_paths
         self.labels = labels
@@ -57,9 +67,13 @@ class GlassVialDataset(Dataset):
 
 
 def split_dataset(image_dataset, train_ratio=0.70, val_ratio=0.15, test_ratio=0.15, random_seed=42):
-    """Stratified split so both classes keep the same balance in every set."""
+    """
+    Split the dataset into training, validation, and test sets using stratified sampling 
+    to maintain the class distribution across all sets.
+    """
     print(f"\nSplitting dataset into train ({train_ratio}), val ({val_ratio}), test ({test_ratio})...")
 
+    # Set random seed to ensure the reproducibility of the split.
     np.random.seed(random_seed)
     torch.manual_seed(random_seed)
 
@@ -71,6 +85,10 @@ def split_dataset(image_dataset, train_ratio=0.70, val_ratio=0.15, test_ratio=0.
     np.random.shuffle(class_1)
 
     def split_class(data):
+        """
+        Divide the samples of a single class into training, validation, and test subsets 
+        according to the specified ratios.
+        """
         total = len(data)
         train_size = int(total * train_ratio)
         val_size = int(total * val_ratio)
@@ -104,8 +122,8 @@ def split_dataset(image_dataset, train_ratio=0.70, val_ratio=0.15, test_ratio=0.
 
     return train_dataset, val_dataset, test_dataset
 
-
 def create_dataloaders(train_dataset, val_dataset, test_dataset, batch_size, train_transforms, val_transforms):
+    """ Create dataloaders for the datasets, then organize samples into batches for model training."""
     print(f"\nCreating DataLoaders with batch_size={batch_size}...")
 
     train_paths, train_labels = zip(*train_dataset) if train_dataset else ([], [])
@@ -116,8 +134,6 @@ def create_dataloaders(train_dataset, val_dataset, test_dataset, batch_size, tra
     val_data = GlassVialDataset(list(val_paths), list(val_labels), val_transforms)
     test_data = GlassVialDataset(list(test_paths), list(test_labels), val_transforms)
 
-    # num_workers=0 keeps the DataLoader in-process (a class defined in a
-    # notebook cannot be pickled to worker processes)
     train_loader = DataLoader(train_data, batch_size=batch_size, shuffle=True, num_workers=0, pin_memory=True)
     val_loader = DataLoader(val_data, batch_size=batch_size, shuffle=False, num_workers=0, pin_memory=True)
     test_loader = DataLoader(test_data, batch_size=batch_size, shuffle=False, num_workers=0, pin_memory=True)

@@ -7,7 +7,6 @@ import warnings
 from datetime import datetime, timezone
 from pathlib import Path
 import mlflow
-from pprint import pprint
 
 warnings.filterwarnings('ignore')
 
@@ -83,7 +82,13 @@ def get_production_model(client, model_name):
     return None, None, None
 
 def wait_for_deployment(client, model_name, version, stage='Staging', max_attempts=20):
-    """Wait for MLflow model version to transition stages."""
+    """
+    Wait until a registered MLflow model version reaches the specified stage.
+
+    Periodically checks the current lifecycle stage of the specified model
+    version until it matches the target stage or the maximum number of
+    attempts is reached.
+    """
     status = False
     for attempt in range(max_attempts):
         model_version_details = dict(client.get_model_version(name=model_name, version=version))

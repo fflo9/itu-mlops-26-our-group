@@ -8,8 +8,8 @@ import os
 
 API_URL = os.getenv("API_URL", "http://localhost:8000")
 
-
 def container_is_up():
+    """Check whether the inference API container is reachable."""
     try:
         return requests.get(f"{API_URL}/drift", timeout=2).status_code < 500
     except requests.exceptions.RequestException:
@@ -17,7 +17,8 @@ def container_is_up():
 
 @pytest.mark.skipif(not container_is_up(), reason="container not reachable on API_URL")
 def test_endpoint():
-    #load sample metada
+    """Test the inference API using a sample image from the test dataset."""
+    # Load sample metada
     test_metadata = pd.read_csv("data/test/metadata.csv")
     sample_file = test_metadata.iloc[0]["filename"]
     sample_label = int(test_metadata.iloc[0]["class"])

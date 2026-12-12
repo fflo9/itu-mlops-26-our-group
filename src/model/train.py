@@ -50,6 +50,7 @@ class SimpleCNN(nn.Module):
     """
 
     def __init__(self):
+        """Initialize the SimpleCNN architecture for binary image classification."""
         super(SimpleCNN, self).__init__()
         # Convolutional layers
         self.conv1 = nn.Conv2d(3, 32, kernel_size=3, stride=1, padding=1)
@@ -67,6 +68,7 @@ class SimpleCNN(nn.Module):
         self.dropout = nn.Dropout(0.3)
 
     def forward(self, x):
+        """Define the forward pass of the SimpleCNN model."""
         # Convolutional layers with ReLU and max pooling
         x = self.pool(self.relu(self.conv1(x)))
         x = self.pool(self.relu(self.conv2(x)))
@@ -83,7 +85,7 @@ class SimpleCNN(nn.Module):
         return x
 
 def train_cnn_model(train_loader, val_loader, num_epochs=num_epochs, learning_rate=learning_rate, device=device, random_seed=random_state):
-    """Train the SimpleCNN model on glass vial images."""
+    """Train and validate a SimpleCNN model for binary glass-vial classification."""
     print(f"\n{'='*60}")
     print("TRAINING CNN MODEL")
     print(f"{'='*60}")
@@ -241,7 +243,12 @@ def train_cnn_model(train_loader, val_loader, num_epochs=num_epochs, learning_ra
     return model, history
 
 def evaluate_cnn_model(model, test_loader, device=device, threshold=threshold):
-    """Evaluate the model on the test set: accuracy, F1, precision, recall, ROC-AUC."""
+    """
+    Evaluate a trained SimpleCNN model on the independent test dataset.
+    
+    Calculates classification metrics, generates a confusion matrix and
+    classification report, and logs the evaluation results to MLflow.
+    """
     print(f"\n{'='*60}")
     print("EVALUATING CNN MODEL")
     print(f"{'='*60}")
@@ -312,11 +319,11 @@ def evaluate_cnn_model(model, test_loader, device=device, threshold=threshold):
     }
 
 def tune_threshold(model, val_loader, device=device, threshold_range=None):
-    """Tune the classification threshold to maximize macro F1 on the validation set.
+    """Tune the classification threshold to maximize macro F1 on the validation set."""
 
-    Macro-F1 is used because maximizing the positive-class F1 alone rewards
-    predicting "defective" for every image (defective is the majority class).
-    """
+    # Macro-F1 is used because maximizing the positive-class F1 alone rewards
+    # predicting "defective" for every image (defective is the majority class).
+    
     if threshold_range is None:
         # Fine grid: the model's probabilities can compress into a narrow band
         threshold_range = [round(t, 3) for t in np.arange(0.025, 0.976, 0.025)]
@@ -462,7 +469,7 @@ def compute_baseline_statistics(model, data_loader, device=device, feature_layer
             },
         }
 
-        # Compute embedding statistics if embeddings were captured
+        # Compute embedding statistics if embeddings were captured.
         if all_embeddings:
             all_embeddings_array = np.concatenate(all_embeddings, axis=0)
             embedding_mean = np.mean(all_embeddings_array, axis=0)
@@ -488,6 +495,7 @@ class SimpleLoggingWrapper(mlflow.pyfunc.PythonModel):
     """Wrapper that logs inference requests and returns predictions."""
 
     def __init__(self, model=None, model_path=None, log_path=Path(inference_log_path), threshold=threshold):
+        """Initialize the CNN inference component."""
         self.model = model
         self.model_path = model_path
         self.log_path = Path(log_path)
@@ -511,8 +519,13 @@ class SimpleLoggingWrapper(mlflow.pyfunc.PythonModel):
         return self.model
 
     def load_context(self, context):
-        """Called by MLflow when the model is loaded. Nothing to do when the
-        model was pickled together with the wrapper."""
+        """
+        Load and initialize the CNN model when the MLflow model is loaded.
+
+        If a model instance is already stored in the wrapper, it is reused.
+        Otherwise, the method loads the saved model checkpoint and reconstructs
+        the model using the checkpoint-loading helper method.
+        """
         print("Loading SimpleLoggingWrapper context...")
         if self.model is None:
             if self.model_path and Path(self.model_path).exists():
@@ -525,6 +538,7 @@ class SimpleLoggingWrapper(mlflow.pyfunc.PythonModel):
         print("SimpleLoggingWrapper context loaded successfully!")
 
     def _create_model_from_checkpoint(self, checkpoint):
+        """Reconstruct the CNN model architecture and restore its trained parameters."""
         architecture = checkpoint.get('architecture', 'SimpleCNN')
         if architecture == 'SimpleCNN':
             model = SimpleCNN()
@@ -537,6 +551,7 @@ class SimpleLoggingWrapper(mlflow.pyfunc.PythonModel):
         return model
 
     def _get_timestamp_iso(self):
+        """Generate the current UTC timestamp."""
         return datetime.now(timezone.utc).isoformat()
 
     def _log_request(self, request_data):
@@ -560,7 +575,7 @@ class SimpleLoggingWrapper(mlflow.pyfunc.PythonModel):
             print(f"Warning: Failed to log request: {e}")
 
     def preprocess_image(self, image_input):
-        """Preprocess a single image: path, raw bytes or base64 string."""
+        """Load and preprocess a single image."""
         if isinstance(image_input, bytes):
             image = Image.open(BytesIO(image_input)).convert('RGB')
         elif isinstance(image_input, str):

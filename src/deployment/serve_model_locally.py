@@ -9,9 +9,13 @@ upstream_port = 5002
 upstream_host = "127.0.0.1"
 
 def start_scoring_server():
-    """launches MLflow's model server as a background process 
-    and turns it off once our code ends"""
+    """
+    Start an MLflow model-scoring server as a background process.
 
+    The server is configured to serve the model specified by `model_path`
+    on the configured host and port. Its process is registered for
+    termination when the parent Python process exits.
+    """
     env = os.environ.copy()
     interpreter_bin = os.path.dirname(os.path.abspath(sys.executable))
     env["PATH"] = os.pathsep.join([interpreter_bin, env.get("PATH", "")])

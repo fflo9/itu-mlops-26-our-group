@@ -8,7 +8,13 @@ model_name = "cnn_model"
 mlflow_tracking_uri = f"sqlite:///{mlflow_state_dir}/mlflow.db"
 
 def wait_until_ready(model_name, model_version, max_attempts=10):
-    """Wait until the model version is READY in the registry."""
+    """
+    Wait until a registered MLflow model version reaches the READY state.
+
+    Queries the MLflow Model Registry at one-second intervals until the
+    specified model version is ready or the maximum number of attempts
+    has been reached.
+    """
     client = MlflowClient()
     for attempt in range(max_attempts):
         try:
@@ -25,8 +31,7 @@ def wait_until_ready(model_name, model_version, max_attempts=10):
     return False
 
 def register_model(run_id):
-    """Register model and promote it to Staging"""
-
+    """Register a trained model in MLflow and promote it to Staging."""
     mlflow.set_tracking_uri(mlflow_tracking_uri)
     model_uri = f"runs:/{run_id}/model_pyfunc"
     model_details = mlflow.register_model(model_uri=model_uri, name=model_name)
