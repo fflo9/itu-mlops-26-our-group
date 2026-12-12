@@ -6,7 +6,7 @@ mlflow_tracking_uri = f"sqlite:///{mlflow_state_dir}/mlflow.db"
 mlflow_artifact_location = "./mlflow-state/artifacts"
 
 def print_section_header(title):
-    """Pretty print a section header so the job log is readable."""
+    """Print a section header so the job log is readable."""
     print("\n" + "=" * 50)
     print(title)
     print("=" * 50)

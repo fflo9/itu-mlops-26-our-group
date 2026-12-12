@@ -20,6 +20,13 @@ scoring_proc = None
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    """
+    Manage the lifecycle of the MLflow scoring server alongside the FastAPI
+    application.
+
+    Start the scoring server when the application starts and terminate it
+    when the application shuts down.
+    """
     global scoring_proc
     scoring_proc = start_scoring_server()
     try:
@@ -46,6 +53,7 @@ def _upstream_health():
 
 @app.get("/health")
 def health():
+    """JSON response indicating whether the scoring service is healty, starting or encountered an error."""
     if scoring_proc is not None and scoring_proc.poll() is not None:
         return Response(content='{"status": "error"}', status_code=503, media_type="application/json")
     if _upstream_health() == 200:
@@ -54,7 +62,7 @@ def health():
 
 @app.get("/version")
 def version():
-    """Model version of the served model (watched by the monitoring platform)."""
+    """Return version metadata for the model currently being served."""
     version_file = Path(model_path) / "version.json"
     if version_file.exists():
         with open(version_file) as f:
@@ -64,6 +72,7 @@ def version():
 @app.post("/invocations")
 @app.post("/infer")
 async def invocations(request: Request):
+    """Forward prediction requests to the upstream MLflow scoring server and return its response to the client."""
     body = await request.body()
     req = urllib.request.Request(
         f"http://{upstream_host}:{upstream_port}/invocations",
@@ -93,7 +102,7 @@ async def invocations(request: Request):
 
 @app.get("/drift")
 def drift(days: int = Query(default=drift_default_days, ge=1)):
-    """Run drift detection over the requests logged by the scoring server."""
+    """Run data drift detection using inference requests logged by the MLflow scoring server."""
     logs = load_inference_logs(inference_log_path)
     try:
         baseline = load_baseline_stats()

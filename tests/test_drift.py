@@ -6,6 +6,10 @@ artifact_dir = "artifacts"
 inference_log_path = artifact_dir + "/inference_log.json"
 
 def test_drift(drift_default_days=7):
+    """
+    Test the model drift detection pipeline using logged inference data and baseline statistics, 
+    then verify the HTTP drift endpoint.
+    """
     logs = load_inference_logs(inference_log_path)
     print(f"Logged requests: {len(logs)}")
     print(logs[-3:])

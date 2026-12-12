@@ -6,25 +6,16 @@ import boto3
 from botocore.config import Config
 from botocore import UNSIGNED
 import pandas as pd
-import os
 
-# READ DATA
-#PROJECT_ROOT = Path(__file__).resolve().parent.parent
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 metadata_path = "./data/images/metadata.csv"
 test_data_dir = "./data/test"
 image_data_dir = "./data/images/raw"
 
-# S3 Configuration for Hetzner
 S3_ENDPOINT = "https://itudsip.hel1.your-objectstorage.com"
 S3_BUCKET = "data"
-
 BASE_URL = "https://itudsip.hel1.your-objectstorage.com/data"
-
-# Paths
-#metadata_path = "./data/images/metadata.csv"
-#image_data_dir = "./data/images/raw"
 
 def _setup_s3_client():
     """Create a boto3 S3 client configured for Hetzner's public bucket."""
@@ -37,7 +28,7 @@ def _setup_s3_client():
     )
 
 def _download_file_with_boto3(s3_client, key, output_path):
-    """Download a single file from S3 using boto3."""
+    """Download a single file from the specified S3 bucket using Boto3."""
     output_path = Path(output_path)
     if output_path.exists():
         return False
@@ -49,12 +40,16 @@ def _download_file_with_boto3(s3_client, key, output_path):
         return False
 
 def _get_s3_key_from_url(url):
+    """
+    Extract the object key from a complete S3 object URL.
+    """
+    # Example:
     # URL format: https://itudsip.hel1.your-objectstorage.com/data/images/metadata.csv
     # Bucket: data, Key: images/metadata.csv
     return url.replace(f"{S3_ENDPOINT}/{S3_BUCKET}/", "")
 
 def download_with_dvc(url, out_path):
-    """Download a single file (DVC-compatible interface)."""
+    """Download a single file using a DVC-compatible interface."""
     s3_client = _setup_s3_client()
     out_path = Path(out_path)
     if out_path.exists():
@@ -99,10 +94,11 @@ def download_files_from_metadata(metadata_path, output_dir, prefix=""):
     print(f"Downloaded {downloaded_count} images, skipped {skipped_count} existing, failed {failed_count}")
 
 def pull_data_from_dvc():
+    """Retrieve the required project data from DVC and the object store."""
     images_meta = PROJECT_ROOT / "data" / "images" / "metadata.csv"
     test_meta = PROJECT_ROOT / "data" / "test" / "metadata.csv"
 
-    # Only pull if metadata.csv is completely missing
+    # Only pull if metadata.csv is completely missing.
     if not images_meta.exists() or not test_meta.exists():
         try:
             repo = Repo(str(PROJECT_ROOT))
@@ -122,15 +118,15 @@ def pull_data_from_dvc():
             PROJECT_ROOT / "data" / "test",
             "test/"
 )
-     
-# LOAD DATASET
 
 def load_image_dataset(
     image_data_dir=PROJECT_ROOT / "data" / "images" / "raw",
     metadata_path=PROJECT_ROOT / "data" / "images" / "metadata.csv"
 ):
-    """Load (image_path, label) pairs from the raw images and the metadata."""
-    
+    """
+    Load image paths and their corresponding class labels from the local 
+    image directory and metadata CSV file.
+    """
     print(f"Loading image dataset from {image_data_dir}")
     print(f"Using metadata from {metadata_path}")
     
@@ -158,7 +154,7 @@ def load_image_dataset(
     return image_dataset
 
 def get_image_dataset():
-    """ Pulls data from DVC and returns the loaded image dataset"""
+    """ Pulls data from DVC and returns the loaded image dataset. """
     pull_data_from_dvc()
     return load_image_dataset()
 

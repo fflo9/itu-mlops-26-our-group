@@ -11,7 +11,12 @@ drift_default_days = 7
 drift_ks_pvalue_threshold = 0.05
 
 def load_inference_logs(log_path=inference_log_path):
-    """Load the inference log JSON file (may not exist yet)."""
+    """
+    Load previously recorded inference requests from a JSON log file.
+
+    If the log file does not exist, contains invalid JSON, or does not
+    contain a list, an empty list is returned.
+    """
     if not Path(log_path).exists():
         print(f"Warning: Inference log not found at {log_path}")
         return []
@@ -26,7 +31,7 @@ def load_inference_logs(log_path=inference_log_path):
         return []
     
 def filter_logs_by_time(logs, days=drift_default_days):
-    """Only keep log entries from the last N days."""
+    """Filter inference log entries to include records from the last specified number of days."""
     if not logs:
         return []
     cutoff = datetime.now(timezone.utc) - timedelta(days=days)
@@ -43,7 +48,7 @@ def filter_logs_by_time(logs, days=drift_default_days):
     return filtered
 
 def load_baseline_stats():
-    """Load the baseline statistics written during training."""
+    """Load the reference statistics generated during model training."""
     if not Path(drift_baseline_stats_path).exists():
         raise FileNotFoundError(f"Baseline stats not found at {drift_baseline_stats_path}")
     try:
@@ -53,7 +58,13 @@ def load_baseline_stats():
         raise ValueError(f"Failed to load baseline stats: {e}") from e
     
 def calculate_confidence_metrics(confidences):
-    """calculate mean, std, min and max on given confidence values"""
+    """
+    Calculate summary statistics for a collection of prediction confidence values.
+
+    The function computes the mean, standard deviation, minimum, and maximum
+    confidence values. If the input collection is empty, all metrics default
+    to 0.0.
+    """
     confidences_array = np.array(confidences)
     return {
         'mean': float(np.mean(confidences_array)) if len(confidences_array) > 0 else 0.0,
@@ -63,7 +74,10 @@ def calculate_confidence_metrics(confidences):
     }
 
 def check_confidence_drift(current_confidences, baseline_stats):
-    """KS test of the current confidence scores against the baseline."""
+    """
+    Detect potential drift in prediction confidence scores by comparing the current confidence distribution 
+    against baseline statistics using a two-sample Kolmogorov-Smirnov test.
+    """
 
     if not baseline_stats or 'confidence_statistics' not in baseline_stats:
         return {'ks_statistic': 0.0, 'ks_pvalue': 1.0, 'drift_detected': False, 'threshold_ks': drift_ks_pvalue_threshold, 'error': 'No data found',}
@@ -98,8 +112,10 @@ def check_confidence_drift(current_confidences, baseline_stats):
     }
 
 def check_class_distribution_drift(predictions, baseline_stats):
-    """KS test of the predicted class distribution against the baseline."""
-
+    """
+    Detect potential drift in the predicted class distribution by comparing current production predictions 
+    against the baseline class distribution using a two-sample Kolmogorov-Smirnov test.
+    """
     if not baseline_stats or 'class_distribution' not in baseline_stats:
         return {'ks_statistic': 0.0, 'ks_pvalue': 1.0, 'drift_detected': False, 'threshold_ks': drift_ks_pvalue_threshold, 'error': 'No data found',}
 
@@ -128,8 +144,7 @@ def check_class_distribution_drift(predictions, baseline_stats):
     }
 
 def detect_drift(logs, days=drift_default_days, baseline_stats=None):
-    """Main drift detection: confidences + class distribution."""
-
+    """Main drift detection, which combines confidences and class distributions."""
     filtered_logs = filter_logs_by_time(logs, days=days)
 
     if not filtered_logs:

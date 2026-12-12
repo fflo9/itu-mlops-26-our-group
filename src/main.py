@@ -145,7 +145,7 @@ optimal_threshold = tune_threshold(cnn_model, val_loader, device=device)
 # Evaluate on test set with optimal threshold
 test_results = evaluate_cnn_model(cnn_model, test_loader, device=device, threshold=optimal_threshold)
 
-#baseline
+# Baseline
 baseline_stats = compute_baseline_statistics(cnn_model, val_loader, threshold=optimal_threshold)
 
 with open(drift_baseline_stats_path, 'w') as f:
@@ -165,7 +165,7 @@ mlflow.log_metric("baseline_confidence_mean", baseline_stats['confidence_statist
 mlflow.log_metric("baseline_confidence_std", baseline_stats['confidence_statistics']['std'])
 mlflow.log_artifact(drift_baseline_stats_path, "drift_detection")
 
-#logging wrapper defined, save model artifacts
+# Logging wrapper defined, save model artifacts
 print("\nSaving model artifacts...")
 
 # Save model state dict
@@ -205,7 +205,7 @@ wrapper = SimpleLoggingWrapper(model=cnn_model)
 mlflow.pyfunc.log_model(name="model_pyfunc", python_model=wrapper)
 print("Logged pyfunc model to the MLflow run")
 
-#model registration
+# Model registration
 model_uri = f"runs:/{run.info.run_id}/model_pyfunc"
 model_details = mlflow.register_model(model_uri=model_uri, name=model_name)
 wait_until_ready(model_details.name, model_details.version)
@@ -243,11 +243,11 @@ print(f"  Optimal threshold: {optimal_threshold:.4f}")
 print(f"  Test F1-score: {test_results['f1_score']:.4f}")
 print(f"  Registered model: {model_name} version {model_details.version} (Staging)")
 
-#deployemnt
+# Deployemnt
 setup_mlflow_tracking(experiment_name)
 print("MLflow tracking URI:", mlflow.get_tracking_uri())
 
-#model selection
+# Model selection
 experiment_best, run_id, score = find_best_run(experiment_name)
 
 with open(model_results_path, "r") as f:
