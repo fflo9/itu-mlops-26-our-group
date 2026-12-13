@@ -20,38 +20,26 @@ from src.data.preprocessing import define_transforms, split_dataset, create_data
 from src.utils import calculate_image_statistics, print_section_header
 from src.model.train import SimpleCNN, train_cnn_model, evaluate_cnn_model, tune_threshold, compute_baseline_statistics, SimpleLoggingWrapper
 from src.model.model_registry import wait_until_ready, register_model
-from src.model.model_selection import setup_mlflow_tracking, find_best_run, get_production_model, wait_for_deployment, promote_model, export_serving_model
-from src.deployment.serve_model_locally import start_scoring_server
-from src.deployment.drift_detection import load_inference_logs, filter_logs_by_time, load_baseline_stats, calculate_confidence_metrics, check_confidence_drift, check_class_distribution_drift, detect_drift
+from src.model.model_selection import setup_mlflow_tracking, find_best_run, get_production_model, promote_model, export_serving_model
 from src.deployment.fastapi import app
-
-max_date = "2024-01-31"
-min_date = "2024-01-01"
 
 # Training configuration
 num_epochs = 15
 batch_size = 32
 learning_rate = 0.0003
 threshold = 0.5
-early_stop_patience = 5
-scheduler_patience = 3
 random_state = 42
 
 # Image specifications
 image_size = (64, 64)
-original_image_size = (1600, 768)
 num_classes = 2
 transform_mean = [0.485, 0.456, 0.406]
 transform_std = [0.229, 0.224, 0.225]
 
 # Paths (relative to the project root)
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-#PROJECT_ROOT = ".../itu-mlops-26-our-group"
 artifact_dir = PROJECT_ROOT / "artifacts"
 mlflow_state_dir = PROJECT_ROOT / "mlflow-state"
-image_data_dir = PROJECT_ROOT / "data" / "images" / "raw"
-metadata_path = PROJECT_ROOT / "data" / "images" / "metadata.csv"
-test_data_dir = PROJECT_ROOT / "data" / "test"
 
 artifact_dir.mkdir(parents=True, exist_ok=True)
 mlflow_state_dir.mkdir(parents=True, exist_ok=True)
@@ -59,39 +47,24 @@ mlflow_state_dir.mkdir(parents=True, exist_ok=True)
 pytorch_model_path = artifact_dir / "vial_cnn_model.pth"
 model_results_path = artifact_dir / "model_results.json"
 drift_baseline_stats_path = artifact_dir / "drift_baseline_stats.json"
-class_names_path = artifact_dir / "class_names.json"
 image_statistics_path = artifact_dir / "image_statistics.json"
-inference_log_path = artifact_dir / "inference_log.json"
-drift_default_days = 7
-drift_ks_pvalue_threshold = 0.05
 
 # MLflow - we log to a local sqlite db so no tracking server has to be running
 experiment_name = "vial_image_classification"
 model_name = "cnn_model"
 artifact_path = "model_pyfunc"
-mlflow_tracking_uri = f"sqlite:///{mlflow_state_dir}/mlflow.db"
-mlflow_artifact_location = "./mlflow-state/artifacts"
 
 # Where the exported servable model goes (this is what gets baked into the Docker image)
 export_dir = "models/model"
-model_path = export_dir
-
-# Serving ports
-port = 5001
-upstream_port = 5002
-upstream_host = "127.0.0.1"
-
-# Where the endpoint lives in production
-PROD_ENDPOINT = "https://mlops-itu-jtk.ondigitalocean.app"
 
 setup_mlflow_tracking(experiment_name)
-# raw image dataset
+# Raw image dataset
 image_dataset = get_image_dataset()
-# define transformations
+# Define transformations
 train_transforms, val_transforms = define_transforms(image_size, transform_mean, transform_std)
-# split data
+# Split data
 train_dataset, val_dataset, test_dataset = split_dataset(image_dataset)
-# 
+# Apply transformation
 train_loader, val_loader, test_loader = create_dataloaders(train_dataset, val_dataset, test_dataset, batch_size=batch_size, train_transforms=train_transforms, val_transforms=val_transforms)
 
 # Save the image statistics of the training set as an artifact
@@ -261,7 +234,6 @@ if train_model_score is None:
     train_model_score = experiment_best.get("metrics.f1_score")
 
 model_status = {}
-#run_id = None
 
 if production_model_uri is not None:
     prod_run = mlflow.get_run(prod_model_run_id)

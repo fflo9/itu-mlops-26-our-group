@@ -23,23 +23,16 @@ from pathlib import Path
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 num_epochs = 15
-batch_size = 32
 learning_rate = 0.0003
 threshold = 0.5
 early_stop_patience = 5
 scheduler_patience = 3
 random_state = 42
-# Image specifications
 image_size = (64, 64)
-original_image_size = (1600, 768)
-num_classes = 2
 transform_mean = [0.485, 0.456, 0.406]
 transform_std = [0.229, 0.224, 0.225]
 artifact_dir = "artifacts"
-pytorch_model_path = artifact_dir + "/vial_cnn_model.pth"
-model_results_path = artifact_dir + "/model_results.json"
 inference_log_path = artifact_dir + "/inference_log.json"
-drift_baseline_stats_path = artifact_dir + "/drift_baseline_stats.json"
 
 class SimpleCNN(nn.Module):
     """
@@ -48,7 +41,6 @@ class SimpleCNN(nn.Module):
     Input: 64x64 RGB images (3 channels) - resized from native 1600x768
     Output: Single logit (positive = defective, negative = clean)
     """
-
     def __init__(self):
         """Initialize the SimpleCNN architecture for binary image classification."""
         super(SimpleCNN, self).__init__()
