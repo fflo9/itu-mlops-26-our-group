@@ -10,12 +10,10 @@ import pandas as pd
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 metadata_path = "./data/images/metadata.csv"
-test_data_dir = "./data/test"
 image_data_dir = "./data/images/raw"
 
 S3_ENDPOINT = "https://itudsip.hel1.your-objectstorage.com"
 S3_BUCKET = "data"
-BASE_URL = "https://itudsip.hel1.your-objectstorage.com/data"
 
 def _setup_s3_client():
     """Create a boto3 S3 client configured for Hetzner's public bucket."""

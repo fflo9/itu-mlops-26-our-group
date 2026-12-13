@@ -8,7 +8,6 @@ import json
 from src.deployment.serve_model_locally import start_scoring_server
 from src.deployment.drift_detection import load_baseline_stats, detect_drift, load_inference_logs
 
-port = 5001
 upstream_port = 5002
 upstream_host = "127.0.0.1"
 artifact_dir = "artifacts"
