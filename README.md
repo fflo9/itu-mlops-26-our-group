@@ -29,20 +29,14 @@ The project follows standard MLOps practices and adopts the Cookiecutter Data Sc
 │   └── Dockerfile.dockerfile.dockerignore  
 ├── docs/
 │   ├── diagrams.excalidraw    
-│   ├── pharmaceutical-vial-dataset.md   
-│   ├── project-architecture.png         
-│   ├── training-deploy.excalidraw       
-│   └── training-deploy.png              
+│   ├── pharmaceutical-vial-dataset.md        
+│   └── training-deploy.excalidraw              
 ├── infra/
 │   ├── azure/      
 │       └── app.yaml                # Azure Container Apps config
 │   └── digitalocean/          
 ├── notebooks/
 │   └── ExploratoryAnalysis.ipynb 
-├── reports/
-│   ├── figures/                    # Cookiecutter report plots
-│       └── .gitkeep
-│   └── .gitkeep                    # Keeps folder in Git
 ├── src/
 │   ├── data/
 │   │   ├── __init__.py
